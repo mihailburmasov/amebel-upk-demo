@@ -38,4 +38,3 @@ menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () 
   menuButton?.setAttribute('aria-expanded', 'false');
   menuButton?.setAttribute('aria-label', 'Открыть меню');
 }));
-
