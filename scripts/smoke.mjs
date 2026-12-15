@@ -55,8 +55,8 @@ try {
   await send('Runtime.evaluate', { expression: `document.querySelector('[data-open-form]').click()` });
   if (!(await evaluate(`document.querySelector('#lead-dialog').open`))) throw new Error('Форма не открылась');
   await send('Runtime.evaluate', { expression: `document.querySelector('[name=name]').value='Тест'; document.querySelector('[name=phone]').value='+7 999 123-45-67'; document.querySelector('[name=consent]').checked=true; document.querySelector('#lead-form').requestSubmit()` });
-  if (!(await evaluate(`!document.querySelector('#form-message').hidden`))) throw new Error('Сообщение о демо-режиме не показано');
-  console.log('Модальное окно и сообщение о демо-режиме работают');
+  if (!(await evaluate(`!document.querySelector('#form-message').hidden`))) throw new Error('Сообщение о недоступной отправке не показано');
+  console.log('Модальное окно и сообщение о недоступной отправке работают');
 } finally {
   ws?.close();
   child.kill();

@@ -21,7 +21,7 @@ dialog?.addEventListener('click', (event) => {
 form?.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
-  // В демо нет адреса доставки заявок. Данные не отправляются и не сохраняются.
+  // Пока нет адреса для заявок, введённые данные не отправляются и не сохраняются.
   message.hidden = false;
   message.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
@@ -39,14 +39,3 @@ menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () 
   menuButton?.setAttribute('aria-label', 'Открыть меню');
 }));
 
-const cookieNote = document.querySelector('#cookie-note');
-try {
-  if (cookieNote && localStorage.getItem('amebel-notice-closed') !== '1') cookieNote.hidden = false;
-  document.querySelector('#cookie-ok')?.addEventListener('click', () => {
-    localStorage.setItem('amebel-notice-closed', '1');
-    cookieNote.hidden = true;
-  });
-} catch {
-  // Сайт работает и в браузерах, где локальное хранилище недоступно.
-  if (cookieNote) cookieNote.hidden = true;
-}
