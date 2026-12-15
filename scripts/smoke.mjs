@@ -34,7 +34,7 @@ try {
   const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
   await send('Page.enable');
   await send('Runtime.enable');
-  for (const width of [390, 768, 1440, 1920]) {
+  for (const width of [390, 768, 1100, 1440, 1920]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 900 });
     await send('Page.navigate', { url: pathToFileURL(resolve('index.html')).href });
     await wait(450);
@@ -42,6 +42,11 @@ try {
     console.log(JSON.stringify({ width, ...result }));
     if (result.scrollWidth > result.viewport) throw new Error(`Горизонтальный скролл на ${width}px`);
     if (!result.images) throw new Error('Часть изображений не загрузилась');
+    if (width > 900) {
+      const cards = await evaluate(`[...document.querySelectorAll('.direction-card')].map(card => ({width:Math.round(card.getBoundingClientRect().width),height:Math.round(card.getBoundingClientRect().height),arrowY:Math.round(card.querySelector('.card-link').getBoundingClientRect().bottom)}))`);
+      console.log(JSON.stringify({ cards }));
+      if (new Set(cards.map(card => card.width)).size !== 1 || new Set(cards.map(card => card.height)).size !== 1 || new Set(cards.map(card => card.arrowY)).size !== 1) throw new Error('Карточки или стрелки не выровнены');
+    }
     if (width === 390 || width === 1440) {
       const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
       await writeFile(`check-${width}.png`, Buffer.from(data, 'base64'));
