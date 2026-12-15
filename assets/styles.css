@@ -1,3 +1,11 @@
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/pt-sans-regular-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/pt-sans-regular-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/pt-sans-bold-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/pt-sans-bold-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/pt-serif-regular-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/pt-serif-regular-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/pt-serif-bold-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/pt-serif-bold-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2122}
 :root{--ink:#252722;--muted:#6d7069;--cream:#f6f3ed;--paper:#fffdf9;--line:#dedbd2;--red:#a92d32;--red-dark:#832126;--forest:#263630;--serif:'PT Serif',Georgia,serif;--sans:'PT Sans',Arial,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:92px}
