@@ -1,12 +1,15 @@
 const dialog = document.querySelector('#lead-dialog');
 const form = document.querySelector('#lead-form');
 const message = document.querySelector('#form-message');
-const topic = form?.querySelector('[name="topic"]');
+const topic = form?.querySelector('#topic-value');
+const topicText = form?.querySelector('#topic-text');
 
 document.querySelectorAll('[data-open-form]').forEach((button) => {
   button.addEventListener('click', () => {
     if (!dialog) return;
-    if (topic) topic.value = button.dataset.topic || '';
+    const selectedTopic = button.dataset.topic || 'Мебель на заказ';
+    if (topic) topic.value = selectedTopic;
+    if (topicText) topicText.textContent = selectedTopic;
     if (message) message.hidden = true;
     dialog.showModal();
     dialog.querySelector('[name="name"]')?.focus();

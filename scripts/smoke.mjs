@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -43,20 +43,23 @@ try {
     if (result.scrollWidth > result.viewport) throw new Error(`Горизонтальный скролл на ${width}px`);
     if (!result.images) throw new Error('Часть изображений не загрузилась');
     if (width > 900) {
-      const cards = await evaluate(`[...document.querySelectorAll('.direction-card')].map(card => ({width:Math.round(card.getBoundingClientRect().width),height:Math.round(card.getBoundingClientRect().height),arrowY:Math.round(card.querySelector('.card-link').getBoundingClientRect().bottom)}))`);
+      const cards = await evaluate(`[...document.querySelectorAll('.direction-card')].map(card => ({width:Math.round(card.getBoundingClientRect().width),height:Math.round(card.getBoundingClientRect().height),buttonVisible:card.querySelector('.card-link').getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom}))`);
       console.log(JSON.stringify({ cards }));
-      if (new Set(cards.map(card => card.width)).size !== 1 || new Set(cards.map(card => card.height)).size !== 1 || new Set(cards.map(card => card.arrowY)).size !== 1) throw new Error('Карточки или стрелки не выровнены');
-    }
-    if (width === 390 || width === 1440) {
-      const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-      await writeFile(`check-${width}.png`, Buffer.from(data, 'base64'));
+      if (new Set(cards.map(card => card.width)).size !== 1 || new Set(cards.map(card => card.height)).size !== 1 || cards.some(card => !card.buttonVisible)) throw new Error('Кнопка выходит за пределы карточки');
     }
   }
-  await send('Runtime.evaluate', { expression: `document.querySelector('[data-open-form]').click()` });
-  if (!(await evaluate(`document.querySelector('#lead-dialog').open`))) throw new Error('Форма не открылась');
+  if (!(await evaluate(`!/[↗→↓↑←]/.test(document.body.textContent) && !document.querySelector('#topic-select')`))) throw new Error('Остались стрелки или список направлений');
+  for (const expected of ['Кухня на заказ', 'Шкаф или гардеробная', 'Офисная мебель']) {
+    await send('Runtime.evaluate', { expression: `document.querySelector('[data-topic="${expected}"]').click()` });
+    const state = await evaluate(`({open:document.querySelector('#lead-dialog').open,text:document.querySelector('#topic-text').textContent,submitted:new FormData(document.querySelector('#lead-form')).get('topic')})`);
+    if (!state.open || state.text !== expected || state.submitted !== expected) throw new Error(`Неверное направление в форме: ${expected}`);
+    await send('Runtime.evaluate', { expression: `document.querySelector('#lead-dialog').close()` });
+  }
+  await send('Runtime.evaluate', { expression: `document.querySelector('.hero [data-open-form]').click()` });
+  if (!(await evaluate(`document.querySelector('#lead-dialog').open && document.querySelector('#topic-text').textContent === 'Мебель на заказ' && new FormData(document.querySelector('#lead-form')).get('topic') === 'Мебель на заказ'`))) throw new Error('Общая форма не восстановила тему заявки');
   await send('Runtime.evaluate', { expression: `document.querySelector('[name=name]').value='Тест'; document.querySelector('[name=phone]').value='+7 999 123-45-67'; document.querySelector('[name=consent]').checked=true; document.querySelector('#lead-form').requestSubmit()` });
   if (!(await evaluate(`!document.querySelector('#form-message').hidden`))) throw new Error('Сообщение о недоступной отправке не показано');
-  console.log('Модальное окно и сообщение о недоступной отправке работают');
+  console.log('Стрелок и списка нет, тема заявки соответствует кнопке, сообщение о недоступной отправке работает');
 } finally {
   ws?.close();
   child.kill();
